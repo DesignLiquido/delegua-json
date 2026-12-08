@@ -6,6 +6,9 @@
     "browser": "web.js",
     "types": "index.d.ts",
     "author": "Leonel Sanches da Silva",
+    "publishConfig": {
+        "registry": "https://registry.npmjs.org/"
+    },
     "scripts": {
         "empacotar": "yarn rimraf ./dist && tsc && yarn copyfiles -V ./package.json ./dist && yarn copyfiles -V ./README.md ./dist",
         "publicar-npm": "npm publish ./dist --access public",
