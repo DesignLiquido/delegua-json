@@ -8,11 +8,15 @@ const sistemaArquivosPadrao: SistemaArquivosInterface = new SistemaArquivosNode(
  * @param {{diretorioBase: string}} interpretador O visitante da instrução, normalmente um interpretador.
  *                                  Aqui apenas usamos uma informação que é o diretório base.
  * @param {string} caminhoArquivo O caminho absoluto do arquivo.
- * @returns O resultado da avaliação do arquivo em JSON.
+ * @returns O resultado da avaliação do arquivo em JSON, ou `nulo` se o arquivo não puder ser lido ou não for JSON.
  */
 export async function importarArquivoJson(interpretador: {diretorioBase: string}, caminhoArquivo: string): Promise<any> {
-    const caminhoResolvido = sistemaArquivosPadrao.resolverCaminho(interpretador.diretorioBase, caminhoArquivo);
-    return JSON.parse(await sistemaArquivosPadrao.lerArquivoTexto(caminhoResolvido));
+    try {
+        const caminhoResolvido = sistemaArquivosPadrao.resolverCaminho(interpretador.diretorioBase, caminhoArquivo);
+        return JSON.parse(await sistemaArquivosPadrao.lerArquivoTexto(caminhoResolvido));
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -26,23 +30,5 @@ export async function exportarObjetoParaArquivoJson(_: any, conteudoJson: any, c
     await sistemaArquivosPadrao.escreverArquivoTexto(caminhoArquivo, conteudoTratado);
 }
 
-/**
- * Converte um texto serializável JSON em um objeto JSON.
- * @param {any} _ O visitante da instrução, normalmente um interpretador.
- * @param {string} texto O texto, normalmente uma representação de JSON.
- * @returns O resultado como um objeto do JavaScript.
- */
-export function textoParaJson(_: any, texto: string): any {
-    return JSON.parse(texto);
-}
-
-/**
- * Converte um objeto do JavaScript, normalmente um dicionário Delégua, para
- * texto representando JSON.
- * @param {any} _ O visitante da instrução, normalmente um interpretador.
- * @param {any} objeto Um objeto JavaScript.
- * @returns {string} A representação do objeto em JSON.
- */
-export function objetoParaTextoJson(_: any, objeto: any): string {
-    return JSON.stringify(objeto);
-}
+// Operações que não dependem do sistema de arquivos.
+export * from './web';
